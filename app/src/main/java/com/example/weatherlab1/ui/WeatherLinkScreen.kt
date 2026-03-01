@@ -29,13 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.weatherlab1.OpenBrowserResult
-import com.example.weatherlab1.data.CityRepository
+import com.example.weatherlab1.CityRepository
 import com.example.weatherlab1.model.ForecastPeriod
 import com.example.weatherlab1.openInBrowser
-import com.example.weatherlab1.presentation.WeatherLinkViewModel
+import com.example.weatherlab1.WeatherLinkViewModel
 import kotlinx.coroutines.launch
 
 @Composable
@@ -69,7 +70,7 @@ fun WeatherLinkScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 420.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -80,7 +81,8 @@ fun WeatherLinkScreen(
                 ) {
                     Text(
                         text = "Прогноз погоды",
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
 
                     Text(
@@ -91,8 +93,10 @@ fun WeatherLinkScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = "Город", style = MaterialTheme.typography.labelLarge)
-
+                        Text(
+                            text = "Город",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = { cityExpanded = true },
@@ -103,8 +107,7 @@ fun WeatherLinkScreen(
 
                             DropdownMenu(
                                 expanded = cityExpanded,
-                                onDismissRequest = { cityExpanded = false }
-                            ) {
+                                onDismissRequest = { cityExpanded = false }) {
                                 cities.forEach { city ->
                                     DropdownMenuItem(
                                         text = { Text(city.title) },
@@ -119,8 +122,10 @@ fun WeatherLinkScreen(
                     }
 
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = "Период", style = MaterialTheme.typography.labelLarge)
-
+                        Text(
+                            text = "Период",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         Box(modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = { periodExpanded = true },
@@ -157,7 +162,7 @@ fun WeatherLinkScreen(
 
                                 is WeatherLinkViewModel.Action.OpenUrl -> {
                                     when (val result = openInBrowser(context, action.url)) {
-                                        OpenBrowserResult.Opened -> { }
+                                        OpenBrowserResult.Opened -> {}
 
                                         is OpenBrowserResult.CopiedToClipboard -> {
                                             scope.launch {
@@ -166,6 +171,7 @@ fun WeatherLinkScreen(
                                                 )
                                             }
                                         }
+
                                         is OpenBrowserResult.Failed -> {
                                             scope.launch { snackbarHostState.showSnackbar(result.message) }
                                         }
@@ -174,9 +180,7 @@ fun WeatherLinkScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Открыть в браузере")
-                    }
+                    ) { Text("Открыть в браузере") }
                 }
             }
         }

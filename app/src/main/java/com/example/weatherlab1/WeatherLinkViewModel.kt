@@ -1,4 +1,4 @@
-package com.example.weatherlab1.presentation
+package com.example.weatherlab1
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

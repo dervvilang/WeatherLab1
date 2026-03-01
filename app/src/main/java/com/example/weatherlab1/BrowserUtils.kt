@@ -31,9 +31,13 @@ fun openInBrowser(context: Context, url: String): OpenBrowserResult {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
-    val chooser = Intent.createChooser(intent, "Открыть в браузере")
+    val canHandle = intent.resolveActivity(context.packageManager) != null
+    if (!canHandle) {
+        copyToClipboard(context, url)
+        return OpenBrowserResult.CopiedToClipboard(url)
+    }
 
-    val maybeHasHandler = intent.resolveActivity(context.packageManager) != null
+    val chooser = Intent.createChooser(intent, "Открыть в браузере")
 
     return try {
         context.startActivity(chooser)
@@ -43,12 +47,7 @@ fun openInBrowser(context: Context, url: String): OpenBrowserResult {
         OpenBrowserResult.CopiedToClipboard(url)
     } catch (e: SecurityException) {
         copyToClipboard(context, url)
-        val msg = if (!maybeHasHandler) {
-            "Невозможно открыть ссылку (возможно visibility-ограничение). Ссылка скопирована."
-        } else {
-            "Система не разрешила открыть ссылку. Ссылка скопирована."
-        }
-        OpenBrowserResult.Failed(msg)
+        OpenBrowserResult.Failed("Система не разрешила открыть ссылку. Ссылка скопирована.")
     } catch (e: Exception) {
         copyToClipboard(context, url)
         OpenBrowserResult.Failed("Не удалось открыть ссылку (${e.javaClass.simpleName}). Ссылка скопирована.")

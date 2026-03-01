@@ -1,4 +1,4 @@
-package com.example.weatherlab1.data
+package com.example.weatherlab1
 
 import com.example.weatherlab1.model.City
 
